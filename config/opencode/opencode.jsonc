@@ -82,6 +82,12 @@
           }
         }
       }
+    },
+
+    "xai": {
+      "options": {
+        "apiKey": "{env:XAI_API_KEY}"
+      }
     }
   },
 
@@ -266,6 +272,45 @@
       "description": "Plan difficult changes with Claude Opus 5",
       "mode": "subagent",
       "model": "amazon-bedrock/us.anthropic.claude-opus-5",
+      "permission": {
+        "edit": "deny",
+        "bash": {
+          "*": "deny",
+
+          "git status": "allow",
+          "git status *": "allow",
+          "git diff": "allow",
+          "git diff *": "allow",
+          "git log": "allow",
+          "git log *": "allow",
+          "git show": "allow",
+          "git show *": "allow",
+
+          "grep *": "allow",
+          "rg *": "allow",
+          "find *": "allow",
+          "ls": "allow",
+          "ls *": "allow",
+          "pwd": "allow",
+
+          "cat *": "allow",
+          "head *": "allow",
+          "tail *": "allow",
+          "wc *": "allow"
+        }
+      }
+    },
+
+    "09-grok-4p6-build": {
+      "description": "Frontier coding with Grok 4.6 on xAI",
+      "mode": "primary",
+      "model": "xai/grok-4.6"
+    },
+
+    "10-grok-4p6-plan": {
+      "description": "Frontier planning and analysis with Grok 4.6 on xAI",
+      "mode": "subagent",
+      "model": "xai/grok-4.6",
       "permission": {
         "edit": "deny",
         "bash": {

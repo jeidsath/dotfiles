@@ -29,6 +29,7 @@ fi
 export HOMEBREW_PREFIX="${HOMEBREW_PREFIX:-/opt/homebrew}"
 export OPENROUTER_KEY=$(security find-generic-password -a "$USER" -s openrouter-key -w)
 export OPENROUTER_WORKSPACE_KEY=$(security find-generic-password -a "$USER" -s openrouter-workspace-key -w)
+export XAI_API_KEY=$(security find-generic-password -a "$USER" -s xai-code-key -w)
 
 export AWS_PROFILE=bedrock-coding
 export AWS_REGION=us-east-1
