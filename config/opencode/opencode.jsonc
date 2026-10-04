@@ -301,16 +301,16 @@
       }
     },
 
-    "09-grok-4p6-build": {
-      "description": "Frontier coding with Grok 4.6 on xAI",
+    "09-grok-4p7-build": {
+      "description": "Frontier coding with Grok 4.7 on xAI",
       "mode": "primary",
-      "model": "xai/grok-4.6"
+      "model": "xai/grok-4.7"
     },
 
-    "10-grok-4p6-plan": {
-      "description": "Frontier planning and analysis with Grok 4.6 on xAI",
+    "10-grok-4p7-plan": {
+      "description": "Frontier planning and analysis with Grok 4.7 on xAI",
       "mode": "subagent",
-      "model": "xai/grok-4.6",
+      "model": "xai/grok-4.7",
       "permission": {
         "edit": "deny",
         "bash": {
