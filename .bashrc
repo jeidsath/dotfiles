@@ -45,3 +45,8 @@ if command -v zoxide >/dev/null 2>&1; then
   eval "$(zoxide init bash)"
   bind '"\C-g": "zi\n"'
 fi
+
+# >>> grok installer >>>
+export PATH="$HOME/.grok/bin:$PATH"
+[[ -r "$HOME/.grok/completions/bash/grok.bash" ]] && source "$HOME/.grok/completions/bash/grok.bash"
+# <<< grok installer <<<
