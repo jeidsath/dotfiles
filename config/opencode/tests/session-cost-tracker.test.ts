@@ -10,9 +10,14 @@ import {
   saveSession,
   migrateIfNeeded,
   scheduleUpdate,
+  drain,
   bucketByDate,
 } from "../lib/session-cost-tracker-core.ts";
-import plugin from "../plugins/session-cost-tracker.ts";
+import {
+  handleSessionEvent,
+  projectSessionEvent,
+  resetSessionEventCache,
+} from "../lib/session-cost-tracker-events.ts";
 
 const ORIGINAL_HOME = process.env.HOME;
 
@@ -21,6 +26,7 @@ let tempHome: string;
 test.beforeEach(async () => {
   tempHome = await mkdtemp(join(tmpdir(), "oct-test-"));
   process.env.HOME = tempHome;
+  resetSessionEventCache();
 });
 
 test.afterEach(async () => {
@@ -663,28 +669,118 @@ test("OC_SESSION_DEBUG not set: no debug log written", async () => {
 });
 
 test("event handler: catches scheduleUpdate errors instead of propagating", async () => {
-  type Hooks = { event: (input: { event: any }) => Promise<void>; dispose: () => Promise<void> };
-  const hooks = await (plugin as unknown as (input: unknown) => Promise<Hooks>)(undefined);
   await assert.doesNotReject(
-    hooks.event({
-      event: {
-        type: "session.created",
-        properties: { info: { id: "../unsafe", slug: "s" } },
-      },
+    handleSessionEvent({
+      type: "session.created",
+      data: { sessionID: "../unsafe", slug: "s" },
     }),
   );
 });
 
-test("dispose: uses allSettled and resolves even when updates failed", async () => {
-  type Hooks = { event: (input: { event: any }) => Promise<void>; dispose: () => Promise<void> };
-  const hooks = await (plugin as unknown as (input: unknown) => Promise<Hooks>)(undefined);
-  await hooks.event({
-    event: {
-      type: "session.created",
-      properties: { info: { id: "../unsafe", slug: "s" } },
+test("drain: resolves after a failed session event", async () => {
+  await handleSessionEvent({
+    type: "session.created",
+    data: { sessionID: "../unsafe", slug: "s" },
+  });
+  await assert.doesNotReject(drain());
+});
+
+test("event handler: ignores unrelated events", async () => {
+  await assert.doesNotReject(
+    handleSessionEvent({
+      type: "session.deleted",
+      data: { sessionID: "ses_gone" },
+    }),
+  );
+  assert.equal(await loadSession("ses_gone"), null);
+});
+
+test("projectSessionEvent: maps v2 created and usage events", () => {
+  const created = projectSessionEvent({
+    type: "session.created",
+    created: 1000,
+    location: { directory: "/tmp/fallback" },
+    data: {
+      sessionID: "ses_v2",
+      slug: "v2-slug",
+      title: "Hello",
+      agent: "build",
+      model: { id: "grok-4.7", providerID: "xai", variant: "high" },
+      location: { directory: "/tmp/project" },
     },
   });
-  await assert.doesNotReject(hooks.dispose());
+  assert.deepEqual(created, {
+    id: "ses_v2",
+    slug: "v2-slug",
+    title: "Hello",
+    agent: "build",
+    model: { id: "grok-4.7", providerID: "xai" },
+    directory: "/tmp/project",
+    time: { created: 1000 },
+  });
+
+  const usage = projectSessionEvent({
+    type: "session.usage.updated",
+    data: {
+      sessionID: "ses_v2",
+      cost: 0.42,
+      tokens: { input: 10, output: 4, reasoning: 1, cache: { read: 2, write: 3 } },
+    },
+  });
+  assert.equal(usage?.cost, 0.42);
+  assert.deepEqual(usage?.tokens, {
+    input: 10,
+    output: 4,
+    reasoning: 1,
+    cache: { read: 2, write: 3 },
+  });
+  assert.equal(projectSessionEvent({ type: "provider.updated", data: {} }), null);
+});
+
+test("handleSessionEvent: attributes cumulative usage to the created model", async () => {
+  await handleSessionEvent({
+    type: "session.created",
+    created: 1000,
+    data: {
+      sessionID: "ses_v2cost",
+      slug: "v2-slug",
+      title: "Hello",
+      agent: "build",
+      model: { id: "grok-4.7", providerID: "xai" },
+      location: { directory: "/tmp/project" },
+    },
+  });
+  await handleSessionEvent({
+    type: "session.model.selected",
+    data: {
+      sessionID: "ses_v2cost",
+      model: { id: "glm-5.3", providerID: "fireworks-ai" },
+    },
+  });
+  await handleSessionEvent({
+    type: "session.usage.updated",
+    data: {
+      sessionID: "ses_v2cost",
+      cost: 0.4,
+      tokens: { input: 8, output: 2, reasoning: 0, cache: { read: 0, write: 0 } },
+    },
+  });
+  await handleSessionEvent({
+    type: "session.renamed",
+    data: { sessionID: "ses_v2cost", title: "Renamed" },
+  });
+  const loaded = await loadSession("ses_v2cost");
+  assert.ok(loaded);
+  assert.equal(loaded.slug, "v2-slug");
+  assert.equal(loaded.title, "Renamed");
+  assert.equal(loaded.directory, "/tmp/project");
+  assert.equal(loaded.createdAt, 1000);
+  assert.equal(loaded.models.length, 2);
+  assert.equal(loaded.models[1].model, "glm-5.3");
+  assert.equal(loaded.models[1].provider, "fireworks-ai");
+  assert.equal(loaded.models[1].cost, 0.4);
+  assert.equal(loaded.models[1].tokens.input, 8);
+  assert.equal(loaded.totalCost, 0.4);
 });
 
 test("bucketByDate: empty input returns []", () => {

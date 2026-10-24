@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "keybinds": {
+    "app.exit": "<leader>q",
+    "input.newline": "alt+return"
+  },
+  "plugins": [
+    {
+      "package": "@leohenon/opencode-vim-plugin@beta",
+      "options": {
+        "vim_enter_submit": true
+      }
+    },
+    "opencode-auto-permissions"
+  ]
+}
