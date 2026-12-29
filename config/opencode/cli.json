@@ -11,6 +11,15 @@
         "vim_enter_submit": true
       }
     },
-    "opencode-auto-permissions"
+    {
+      "package": "opencode-auto-permissions",
+      "options": {
+        "sessionApprovals": true,
+        "timeoutMs": 30000,
+        "userMessageCount": 8,
+        "shadow": false,
+        "debug": true
+      }
+    }
   ]
 }

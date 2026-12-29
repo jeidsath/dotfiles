@@ -1,5 +1,5 @@
 ---
-description: Analyze a task with MiniMax M3 without editing
+description: Analyze a task with MiniMax M3.1 Flash without editing
 agent: 03-m3-plan
 ---
 

@@ -1006,3 +1006,28 @@ test("bucketByDate: all-invalid input returns []", () => {
     [],
   );
 });
+
+test("late subscriber attributes usage from the first observed step", async () => {
+  const sessionID = "ses_late";
+  await handleSessionEvent({
+    type: "session.step.started",
+    location: { directory: "/tmp/project" },
+    data: {
+      sessionID,
+      agent: "01-local-build",
+      model: { providerID: "llamaserver", id: "qwen" },
+    },
+  });
+  await handleSessionEvent({
+    type: "session.usage.updated",
+    data: { sessionID, cost: 0, tokens: { input: 80, output: 3 } },
+  });
+  const record = await loadSession(sessionID);
+  assert.ok(record);
+  assert.equal(record.directory, "/tmp/project");
+  assert.equal(record.models.length, 1);
+  assert.equal(record.models[0].model, "qwen");
+  assert.equal(record.models[0].provider, "llamaserver");
+  assert.equal(record.models[0].agent, "01-local-build");
+  assert.equal(record.models[0].tokens.input, 80);
+});

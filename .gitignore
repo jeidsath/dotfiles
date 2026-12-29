@@ -11,6 +11,7 @@ Thumbs.db
 **/*.swp
 
 #opencode
+/config/opencode/service.json
 **/node_modules
 **/package.json
 **/package-lock.json

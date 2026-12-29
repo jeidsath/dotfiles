@@ -1,6 +1,6 @@
 ---
-description: Solve a difficult coding task with Grok 4.6
-agent: 09-grok-4p6-build
+description: Solve a difficult coding task with Grok 4.7
+agent: 09-grok-4p7-build
 ---
 
 Implement $ARGUMENTS.

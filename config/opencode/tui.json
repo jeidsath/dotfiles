@@ -6,7 +6,16 @@
         "vim_enter_submit": true
       }
     ],
-    "opencode-auto-permissions"
+    [
+      "opencode-auto-permissions",
+      {
+        "sessionApprovals": true,
+        "timeoutMs": 30000,
+        "userMessageCount": 8,
+        "shadow": false,
+        "debug": true
+      }
+    ]
   ],
   "keybinds": {
     "input_newline": "alt+return",

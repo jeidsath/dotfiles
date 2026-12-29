@@ -1,6 +1,6 @@
 ---
-description: Analyze a difficult problem with Grok 4.6
-agent: 10-grok-4p6-plan
+description: Analyze a difficult problem with Grok 4.7
+agent: 10-grok-4p7-plan
 ---
 
 Analyze $ARGUMENTS.

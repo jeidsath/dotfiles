@@ -1,6 +1,6 @@
 ---
-description: Analyze a difficult problem with GLM 5.3
-agent: 05-glm-5p3-plan
+description: Analyze a difficult problem with GLM 5.4
+agent: 05-glm-5p4-plan
 ---
 
 Analyze $ARGUMENTS.

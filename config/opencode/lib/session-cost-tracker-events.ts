@@ -66,6 +66,14 @@ export function projectSessionEvent(event: PublicEvent): SessionInfo | null {
   const id = event.data.sessionID;
   const directory = directoryOf(event.data.location) ?? event.location?.directory;
   switch (event.type) {
+    // A newly loaded plugin may subscribe after session.created has fired.
+    case "session.step.started":
+      return {
+        id,
+        agent: typeof event.data.agent === "string" ? event.data.agent : undefined,
+        model: modelRef(event.data.model),
+        directory,
+      };
     case "session.created":
       return {
         id,

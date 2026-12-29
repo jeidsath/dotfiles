@@ -1,5 +1,5 @@
 ---
-description: Fix issues found during review with MiniMax M3
+description: Fix issues found during review with MiniMax M3.1 Flash
 agent: 02-m3-build
 ---
 
